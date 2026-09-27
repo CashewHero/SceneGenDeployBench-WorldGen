@@ -21,10 +21,18 @@ RUNNER_NAME = "worldgen-panorama"
 DA2_MODEL_ID = "haodongli/DA-2"
 DA2_REVISION = "0d55ccb5e46b8ed4715fae3a4c04fc897f1689f3"
 OUTPUT_METADATA = {
-    "scene_scale": 1.0,
+    "scene_scale": 0.17,
     "scene_coordinate_system": "RDF",
     "scene_units": "relative",
     "scene_origin": "primary_viewpoint",
+}
+SHARP_OUTPUT_METADATA = {
+    **OUTPUT_METADATA,
+    "scene_scale": 0.21,
+}
+OUTPUT_METADATA_BY_SPLAT_MODE = {
+    "rgbd": OUTPUT_METADATA,
+    "sharp": SHARP_OUTPUT_METADATA,
 }
 
 
@@ -323,7 +331,7 @@ def _run_job(job_request: dict[str, Any], splat_mode: str) -> dict[str, Any]:
             output_name = f"3DGS-{variant}.ply"
             gaussian_count = _write_graphdeco_ply(splat, workspace / output_name)
             output_files = {primary: {"3dgs": output_name}}
-            output_metadata = dict(OUTPUT_METADATA)
+            output_metadata = dict(OUTPUT_METADATA_BY_SPLAT_MODE[splat_mode])
             model_metrics = [
                 {
                     "namespace": "model",

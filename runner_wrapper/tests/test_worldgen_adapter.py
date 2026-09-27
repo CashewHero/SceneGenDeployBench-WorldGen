@@ -58,7 +58,7 @@ class WorldGenAdapterTests(unittest.TestCase):
         self.assertEqual(
             OUTPUT_METADATA,
             {
-                "scene_scale": 1.0,
+                "scene_scale": 0.17,
                 "scene_coordinate_system": "RDF",
                 "scene_units": "relative",
                 "scene_origin": "primary_viewpoint",

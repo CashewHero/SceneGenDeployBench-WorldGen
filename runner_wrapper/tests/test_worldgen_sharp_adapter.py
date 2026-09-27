@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 from PIL import Image
 
+from runner_wrapper.adapter import SHARP_OUTPUT_METADATA
 from runner_wrapper.sharp_adapter import (
     SHARP_CHECKPOINT_BYTES,
     SHARP_CHECKPOINT_ETAG,
@@ -65,6 +66,7 @@ class WorldGenSharpAdapterTests(unittest.TestCase):
             self.assertEqual(generate.call_args.args[1], "sharp")
             output_name = result["output_files"]["frame-1"]["3dgs"]
             self.assertTrue(output_name.startswith("3DGS-sharp-"))
+            self.assertEqual(result["output_metadata"], SHARP_OUTPUT_METADATA)
             metrics = {metric["name"]: metric["value"] for metric in result["metrics"]}
             self.assertEqual(metrics["gaussian_count"], 456)
             self.assertEqual(metrics["splat_mode"], "sharp")
