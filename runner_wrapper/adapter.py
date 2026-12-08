@@ -11,6 +11,7 @@ import time
 import traceback
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 from runner_wrapper.job_logging import tee_job_output
 from runner_wrapper.measurements import ResourceMonitor
@@ -44,12 +45,12 @@ def utc_time(timestamp: float) -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(timestamp))
 
 
-def _variant_key(parameters: dict[str, Any], splat_mode: str = "rgbd") -> str:
+def _variant_key(parameters: dict[str, Any], splat_mode: str, job_id: str) -> str:
     if splat_mode not in {"rgbd", "sharp"}:
         raise ValueError(f"unknown splat mode: {splat_mode}")
     digest = hashlib.sha256(
-        json.dumps(parameters, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
-    ).hexdigest()[:10]
+        json.dumps([job_id, parameters], sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    ).hexdigest()[:16]
     return f"{splat_mode}-{digest}"
 
 
@@ -283,16 +284,13 @@ def _run_job(job_request: dict[str, Any], splat_mode: str) -> dict[str, Any]:
         raise ValueError("runtime.workspace_dir is required")
     workspace = Path(runtime["workspace_dir"])
     workspace.mkdir(parents=True, exist_ok=True)
-    raw_parameters = (
-        job_request.get("job", {}).get("parameters")
-        if isinstance(job_request.get("job"), dict)
-        else None
-    )
+    job = job_request.get("job")
+    raw_parameters = job.get("parameters") if isinstance(job, dict) else None
+    job_id = str((job.get("job_id") if isinstance(job, dict) else None) or uuid4().hex)
     try:
-        variant = _variant_key(_parameters(raw_parameters), splat_mode)
+        variant = _variant_key(_parameters(raw_parameters), splat_mode, job_id)
     except (TypeError, ValueError):
-        fallback = hashlib.sha256(str(job_request.get("job", {})).encode()).hexdigest()[:10]
-        variant = f"invalid-{fallback}"
+        variant = f"invalid-{hashlib.sha256(job_id.encode()).hexdigest()[:16]}"
     log_path = workspace / f"runner-{variant}.log"
     report_path = workspace / f"metrics-{variant}.json"
     stage = "validation"

@@ -2,8 +2,8 @@
 
 This wrapper provides two generator runners for one full 360 by 180 degree equirectangular RGB `image`:
 
-- `worldgen-panorama@0.1.2` converts WorldGen's DA-2 spherical RGB-D prediction directly to 3D Gaussians.
-- `worldgen-panorama-sharp@0.1.2` runs WorldGen's experimental Sharp path over six cubemap faces, aligns each face to DA-2 depth, and merges the results.
+- `worldgen-panorama@0.1.3` converts WorldGen's DA-2 spherical RGB-D prediction directly to 3D Gaussians.
+- `worldgen-panorama-sharp@0.1.3` runs WorldGen's experimental Sharp path over six cubemap faces, aligns each face to DA-2 depth, and merges the results.
 
 Both return a Graphdeco-compatible `3dgs` PLY. Neither runs FLUX panorama generation, background inpainting, or mesh export.
 
@@ -47,20 +47,20 @@ The smoke request expects a real 2:1 panorama at `datasets/smoke/image.png` belo
 RUNNER_DATA_DIR=/mnt/sata1/deploybench runner_wrapper/localtest.sh smoke
 ```
 
-The first direct smoke run downloads DA-2. The result contains `3DGS-rgbd-<hash>.ply`, a runner log, and a metrics JSON file under `output/worldgen-panorama@0.1.2/smoke/sample-1`.
+The first direct smoke run downloads DA-2. The result contains `3DGS-rgbd-<hash>.ply`, a runner log, and a metrics JSON file under `output/worldgen-panorama@0.1.3/smoke/sample-1`.
 
 Run the Sharp smoke with its runner identity, adapter, and request:
 
 ```bash
 RUNNER_DATA_DIR=/mnt/sata1/deploybench \
 RUNNER_NAME=worldgen-panorama-sharp \
-RUNNER_VERSION=0.1.2 \
+RUNNER_VERSION=0.1.3 \
 RUNNER_ADAPTER=runner_wrapper.sharp_adapter:run_job \
 RUNNER_REQUEST_FILE=runner_wrapper/examples/generator_sharp_job_request.json \
 runner_wrapper/localtest.sh smoke
 ```
 
-Its first run also downloads the Sharp checkpoint. The result is written below `output/worldgen-panorama-sharp@0.1.2/smoke/sample-1` and is named `3DGS-sharp-<hash>.ply`.
+Its first run also downloads the Sharp checkpoint. The result is written below `output/worldgen-panorama-sharp@0.1.3/smoke/sample-1` and is named `3DGS-sharp-<hash>.ply`.
 
 ## Contract
 
